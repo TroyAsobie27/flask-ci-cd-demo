@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        APP_NAME = "app:app"
+        VENV_PATH = "${WORKSPACE}/venv"
+    }
+
     stages {
         stage('Clone Repo') {
             steps {
@@ -12,17 +17,20 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
-                    python3 -m venv venv
-                    . venv/bin/activate
+                    python3 -m venv $VENV_PATH
+                    . $VENV_PATH/bin/activate
                     pip install --upgrade pip
                     pip install -r requirements.txt
                 '''
             }
         }
 
-        stage('Deploy') {
+        stage('Run with Gunicorn') {
             steps {
-                echo 'Deploy stage (placeholder)'
+                sh '''
+                    . $VENV_PATH/bin/activate
+                    gunicorn --bind 0.0.0.0:5000 $APP_NAME
+                '''
             }
         }
     }
